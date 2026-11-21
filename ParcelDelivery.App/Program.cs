@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using ParcelDelivery.Core.Domain;
 
 Delivery delivery = new()
@@ -10,12 +10,16 @@ Delivery delivery = new()
 
 delivery.AddLine(new DeliveryLine
 {
-    Code = "PCL-001", Quantity = 2, UnitPrice = 149.50m,
+    Code = "PCL-001",
+    Quantity = 2,
+    UnitPrice = 149.50m,
 });
 
 delivery.AddLine(new DeliveryLine
 {
-    Code = "PCL-002", Quantity = 1, UnitPrice = 89.90m,
+    Code = "PCL-002",
+    Quantity = 1,
+    UnitPrice = 89.90m,
 });
 
 string total = delivery.Total().ToString("F2", CultureInfo.InvariantCulture);
