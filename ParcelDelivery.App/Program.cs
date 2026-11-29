@@ -12,3 +12,8 @@ Console.WriteLine(doc.CalculateTotal(true));
 Console.WriteLine(doc.IsValid());
 Console.WriteLine(doc.TryChangeStatus(1));
 Console.Write(doc.BuildReport());
+
+TotalRequest request = BuildRequestFromInput();
+TotalResult result = DocumentTotalCalculator.Calculate(request);
+string report = DocumentReport.TextOf(request, result);
+new DocumentReportPrinter(Console.Out).Print(report);

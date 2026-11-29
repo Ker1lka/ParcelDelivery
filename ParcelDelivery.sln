@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ParcelDelivery.Core", "Parc
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ParcelDelivery.App", "ParcelDelivery.App\ParcelDelivery.App.csproj", "{C7005893-6C1B-489C-B385-1A7D5F7E988A}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ParcelDelivery.Tests", "ParcelDelivery.Tests\ParcelDelivery.Tests.csproj", "{172B883D-4D84-4F5C-879D-9199037C2309}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -41,6 +43,18 @@ Global
 		{C7005893-6C1B-489C-B385-1A7D5F7E988A}.Release|x64.Build.0 = Release|Any CPU
 		{C7005893-6C1B-489C-B385-1A7D5F7E988A}.Release|x86.ActiveCfg = Release|Any CPU
 		{C7005893-6C1B-489C-B385-1A7D5F7E988A}.Release|x86.Build.0 = Release|Any CPU
+		{172B883D-4D84-4F5C-879D-9199037C2309}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{172B883D-4D84-4F5C-879D-9199037C2309}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{172B883D-4D84-4F5C-879D-9199037C2309}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{172B883D-4D84-4F5C-879D-9199037C2309}.Debug|x64.Build.0 = Debug|Any CPU
+		{172B883D-4D84-4F5C-879D-9199037C2309}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{172B883D-4D84-4F5C-879D-9199037C2309}.Debug|x86.Build.0 = Debug|Any CPU
+		{172B883D-4D84-4F5C-879D-9199037C2309}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{172B883D-4D84-4F5C-879D-9199037C2309}.Release|Any CPU.Build.0 = Release|Any CPU
+		{172B883D-4D84-4F5C-879D-9199037C2309}.Release|x64.ActiveCfg = Release|Any CPU
+		{172B883D-4D84-4F5C-879D-9199037C2309}.Release|x64.Build.0 = Release|Any CPU
+		{172B883D-4D84-4F5C-879D-9199037C2309}.Release|x86.ActiveCfg = Release|Any CPU
+		{172B883D-4D84-4F5C-879D-9199037C2309}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
