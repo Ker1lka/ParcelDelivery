@@ -1,156 +1,62 @@
+using System;
+using System.Collections.Generic;
+using ParcelDelivery.Core.Documents;
+using ParcelDelivery.Domain;
+
 namespace ParcelDelivery.Core.Legacy;
 
 /// <summary>
-/// Успадкований процесор розрахунку документа та зміни його стану.
+/// Процесор обробки документа доставки, перетворений на диспетчер кроків розрахунку.
 /// </summary>
 public static class LegacyProcessor
 {
     /// <summary>
-    /// Виконує перевірку, розрахунок суми, зміну стану та за потреби друк документа.
+    /// Виконує послідовний розрахунок підсумкової суми та наступного стану документа.
     /// </summary>
     /// <param name="docId">Ідентифікатор документа.</param>
     /// <param name="clientName">Ім'я клієнта.</param>
     /// <param name="clientEmail">Електронна пошта клієнта.</param>
     /// <param name="isRegular">Ознака постійного клієнта.</param>
-    /// <param name="lines">Перелік позицій документа.</param>
+    /// <param name="lines">Список позицій замовлення.</param>
     /// <param name="createdAt">Дата створення документа.</param>
     /// <param name="couponCode">Код купона.</param>
-    /// <param name="status">Початковий стан документа.</param>
-    /// <param name="printToConsole">Ознака виведення звіту в консоль.</param>
-    /// <param name="deliveryPrice">Базова вартість доставки.</param>
-    /// <param name="newStatus">Результуючий стан документа після обробки.</param>
-    /// <returns>Підсумкова сума або -1 у разі помилки вхідних даних.</returns>
+    /// <param name="status">Поточний стан документа.</param>
+    /// <param name="printToConsole">Чи виводити звіт у консоль.</param>
+    /// <param name="deliveryPrice">Вартість доставки.</param>
+    /// <param name="newStatus">Оновлений стан документа.</param>
+    /// <returns>Підсумкова сума документа.</returns>
     public static decimal Process(
         int docId,
         string clientName,
         string clientEmail,
         bool isRegular,
-        List<OrderLine> lines,
+        IReadOnlyList<OrderLine> lines,
         DateOnly createdAt,
         string couponCode,
-        string status,
+        DocumentStatus status,
         bool printToConsole,
         decimal deliveryPrice,
-        out string newStatus)
+        out DocumentStatus newStatus)
     {
-        newStatus = status;
-        decimal total = 0;
-        if (docId <= 0)
-        {
-            Console.WriteLine("Помилка: номер документа");
-            return -1;
-        }
-
-        if (clientName == null || clientName == string.Empty)
-        {
-            Console.WriteLine("Помилка: немає клієнта");
-            return -1;
-        }
-
-        if (clientEmail == null || !clientEmail.Contains('@'))
-        {
-            Console.WriteLine("Помилка: пошта клієнта");
-            return -1;
-        }
-
-        if (lines == null || lines.Count == 0)
-        {
-            Console.WriteLine("Помилка: немає позицій");
-            return -1;
-        }
-
-        if (status != "New" && status != "Paid" &&
-            status != "Shipped" && status != "Cancelled")
-        {
-            Console.WriteLine("Помилка: невідомий стан");
-            return -1;
-        }
-
-        for (int i = 0; i < lines.Count; i++)
-        {
-            if (lines[i].Quantity <= 0)
-            {
-                Console.WriteLine("Помилка: кількість");
-                return -1;
-            }
-
-            if (lines[i].UnitPrice < 0)
-            {
-                Console.WriteLine("Помилка: ціна");
-                return -1;
-            }
-
-            decimal sum = lines[i].Quantity * lines[i].UnitPrice;
-            if (lines[i].Quantity >= 10)
-            {
-                sum = sum * 0.95m;
-            }
-
-            total = total + sum;
-        }
-
-        if (isRegular)
-        {
-            total = total * 0.93m;
-        }
-
-        if (total > 5000)
-        {
-            total = total * 0.9m;
-        }
-        else if (total > 2000)
-        {
-            total = total * 0.95m;
-        }
-
-        if (couponCode == "SALE10")
-        {
-            total = total - total * 0.1m;
-        }
-        else if (couponCode == "MINUS200" && total > 1000)
-        {
-            total = total - 200;
-        }
-
-        if (createdAt.DayOfWeek == DayOfWeek.Sunday)
-        {
-            total = total * 0.98m;
-        }
-
-        if (total < 1000)
-        {
-            total = total + deliveryPrice;
-        }
-
-        if (total < 0)
-        {
-            total = 0;
-        }
-
-        total = Math.Round(total, 2);
-
-        if (status == "New" && total > 0)
-        {
-            newStatus = "Paid";
-        }
-        else if (status == "Paid")
-        {
-            newStatus = "Shipped";
-        }
-        else if (status == "Cancelled")
-        {
-            newStatus = "Cancelled";
-            total = 0;
-        }
+        decimal total = DocumentTotalCalculator.SubtotalOf(lines);
+        total -= DocumentTotalCalculator.ClientDiscountOf(total, isRegular);
+        total -= DocumentTotalCalculator.VolumeDiscountOf(total);
+        total -= DocumentTotalCalculator.CouponDiscountOf(total, couponCode);
+        total -= DocumentTotalCalculator.WeekendDiscountOf(total, createdAt);
+        total += DocumentTotalCalculator.DeliveryFeeOf(total, deliveryPrice);
+        total = status == DocumentStatus.Cancelled
+            ? 0m
+            : Math.Round(Math.Max(total, 0m), 2);
+        newStatus = DocumentTotalCalculator.NextStatusOf(status, total);
 
         if (printToConsole)
         {
-            Console.WriteLine("Документ № " + docId);
+            Console.WriteLine("Документ No " + docId);
             Console.WriteLine("Клієнт: " + clientName);
             Console.WriteLine("Пошта: " + clientEmail);
-            for (int i = 0; i < lines.Count; i++)
+            foreach (OrderLine line in lines)
             {
-                Console.WriteLine(lines[i].Sku + " x " + lines[i].Quantity);
+                Console.WriteLine(line.Sku + " x " + line.Quantity);
             }
 
             Console.WriteLine("Разом: " + total);
