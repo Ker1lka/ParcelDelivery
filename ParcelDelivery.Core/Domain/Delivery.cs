@@ -16,9 +16,11 @@ public sealed class Delivery
     public IReadOnlyList<DeliveryLine> Lines => _lines;
 
     /// <summary>Додає позицію до доставки.</summary>
+    /// <param name="line">Позиція доставки, яку потрібно додати.</param>
     public void AddLine(DeliveryLine line) => _lines.Add(line);
 
-    /// <summary>Обчислює підсумкову вартість доставки.</summary>
+    /// <summary>Обчислює підсумкову вартість доставки з урахуванням оплати за доставку.</summary>
+    /// <returns>Підсумкова вартість доставки або 0, якщо доставка порожня чи скасована.</returns>
     public decimal Total()
     {
         const decimal deliveryPay = 50.00m;
