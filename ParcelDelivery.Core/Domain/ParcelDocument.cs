@@ -1,14 +1,25 @@
 namespace ParcelDelivery.Domain;
 
-using System;
-using System.Collections.Generic;
-using System.Linq;
-
 /// <summary>
 /// Представляє документ приймання та доставки відправлення.
 /// </summary>
 public class ParcelDocument
 {
+    private const int StatusNew = 0;
+    private const int StatusPaid = 1;
+    private const int StatusShipped = 2;
+    private const int StatusCancelled = 3;
+    private const int MinCustomerNameLength = 3;
+    private const int MaxLineCount = 100;
+    private const int BulkLineCount = 10;
+    private const int AmountDecimals = 2;
+    private const decimal RegularDiscountThreshold = 1000m;
+    private const decimal RegularDiscountRate = 0.10m;
+    private const decimal LargeOrderThreshold = 5000m;
+    private const decimal LargeOrderDiscountRate = 0.15m;
+    private const decimal BulkDiscountAmount = 100m;
+    private const decimal VatRate = 0.2m;
+
     private readonly List<string[]> _lines = new List<string[]>();
 
     /// <summary>
@@ -37,7 +48,7 @@ public class ParcelDocument
     /// Отримує поточний код стану документа (0 — новий, 1 — оплачений,
     /// 2 — відправлений, 3 — скасований).
     /// </summary>
-    public int Status { get; private set; } = 0;
+    public int Status { get; private set; } = StatusNew;
 
     /// <summary>
     /// Отримує дату й час створення документа.
@@ -96,23 +107,18 @@ public class ParcelDocument
             lineCount = lineCount + 1;
         }
 
-        // Знижки застосовуються до базової суми до нарахування ПДВ.
-        if (isRegularCustomer == true && total > 1000)
+        if (isRegularCustomer && total > RegularDiscountThreshold)
         {
-            total = total * 0.9m;
+            total *= 1m - RegularDiscountRate;
         }
-        else if (total > 5000)
+        else if (total > LargeOrderThreshold)
         {
-            total = total * 0.85m;
-        }
-        else
-        {
-            total = total;
+            total *= 1m - LargeOrderDiscountRate;
         }
 
-        if (lineCount > 10)
+        if (lineCount > BulkLineCount)
         {
-            total = total - 100;
+            total -= BulkDiscountAmount;
         }
 
         if (total < 0)
@@ -120,9 +126,9 @@ public class ParcelDocument
             total = 0;
         }
 
-        // ПДВ 20% нараховується на суму після знижок і обмеження знизу нулем.
-        total = total + (total * 0.2m);
-        return Math.Round(total, 2);
+        // ПДВ нараховується на суму вже після всіх знижок.
+        total += total * VatRate;
+        return Math.Round(total, AmountDecimals);
     }
 
     /// <summary>
@@ -134,21 +140,21 @@ public class ParcelDocument
     {
         // Дозволені лише прямі переходи життєвого циклу, щоб не пропустити
         // оплату або не змінити вже відправлений документ.
-        if (Status == 0 && newStatus == 1)
+        if (Status == StatusNew && newStatus == StatusPaid)
         {
-            Status = 1;
+            Status = StatusPaid;
             return true;
         }
 
-        if (Status == 1 && newStatus == 2)
+        if (Status == StatusPaid && newStatus == StatusShipped)
         {
-            Status = 2;
+            Status = StatusShipped;
             return true;
         }
 
-        if (Status == 0 && newStatus == 3)
+        if (Status == StatusNew && newStatus == StatusCancelled)
         {
-            Status = 3;
+            Status = StatusCancelled;
             return true;
         }
 
@@ -162,9 +168,12 @@ public class ParcelDocument
     public bool IsValid()
     {
         if (Id is not null && Id.Length > 0
-            && CustomerName is not null && CustomerName.Length > 2
-            && _lines.Count > 0 && _lines.Count < 100
-            && Status >= 0 && Status <= 3)
+            && CustomerName is not null
+            && CustomerName.Length >= MinCustomerNameLength
+            && _lines.Count > 0
+            && _lines.Count < MaxLineCount
+            && Status >= StatusNew
+            && Status <= StatusCancelled)
         {
             return true;
         }
