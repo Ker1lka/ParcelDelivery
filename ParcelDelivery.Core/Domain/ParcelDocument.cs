@@ -61,7 +61,9 @@ public class ParcelDocument
     /// <param name="documents">Список документів для пошуку.</param>
     /// <param name="documentId">Ідентифікатор шуканого документа.</param>
     /// <returns>Знайдений документ або <see langword="null"/>, якщо збігів немає.</returns>
-    public static ParcelDocument FindById(List<ParcelDocument> documents, string documentId)
+    public static ParcelDocument? FindById(
+        List<ParcelDocument> documents,
+        string documentId)
     {
         for (int i = 0; i < documents.Count; i++)
         {

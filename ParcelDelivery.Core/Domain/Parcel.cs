@@ -1,13 +1,17 @@
-namespace ParcelDelivery.Core.Domain;
+namespace ParcelDelivery.Domain;
 
-/// <summary>Посилка в довіднику об'єктів обліку.</summary>
-public sealed class Parcel
+/// <summary>Відправлення у каталозі.</summary>
+public class Parcel
 {
-    public string Code { get; init; } = string.Empty;
+    /// <summary>Код відправлення.</summary>
+    public string Code { get; set; } = string.Empty;
 
-    public string Title { get; init; } = string.Empty;
+    /// <summary>Назва відправлення.</summary>
+    public string Title { get; set; } = string.Empty;
 
-    public decimal Price { get; init; }
+    /// <summary>Вартість відправлення.</summary>
+    public decimal Price { get; set; }
 
-    public int Stock { get; init; }
+    /// <summary>Доступна кількість на складі.</summary>
+    public int Stock { get; set; }
 }

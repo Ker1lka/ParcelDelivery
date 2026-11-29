@@ -1,13 +1,17 @@
-namespace ParcelDelivery.Core.Domain;
+namespace ParcelDelivery.Domain;
 
-/// <summary>Позиція доставки: код посилки, кількість і ціна одиниці.</summary>
-public sealed class DeliveryLine
+/// <summary>Позиція у складі доставки.</summary>
+public class DeliveryLine
 {
-    public string Code { get; init; } = string.Empty;
+    /// <summary>Код позиції відправлення.</summary>
+    public string Code { get; set; } = string.Empty;
 
-    public int Quantity { get; init; }
+    /// <summary>Кількість одиниць.</summary>
+    public int Quantity { get; set; }
 
-    public decimal UnitPrice { get; init; }
+    /// <summary>Ціна за одиницю.</summary>
+    public decimal UnitPrice { get; set; }
 
-    public decimal Amount => Quantity * UnitPrice;
+    /// <summary>Загальна сума рядка.</summary>
+    public decimal Amount { get; set; }
 }
