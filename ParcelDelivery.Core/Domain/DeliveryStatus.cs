@@ -1,11 +1,20 @@
-namespace ParcelDelivery.Core.Domain;
+namespace ParcelDelivery.Domain;
 
-/// <summary>Стан відправлення.</summary>
+/// <summary>Статус доставки відправлення.</summary>
 public enum DeliveryStatus
 {
-    New = 0,
-    Accepted = 1,
-    Dispatched = 2,
-    Delivered = 3,
-    Cancelled = 4,
+    /// <summary>Нове відправлення.</summary>
+    New,
+
+    /// <summary>Прийняте відправлення.</summary>
+    Accepted,
+
+    /// <summary>Передане у відправку.</summary>
+    Dispatched,
+
+    /// <summary>Доставлене відправлення.</summary>
+    Delivered,
+
+    /// <summary>Скасоване відправлення.</summary>
+    Cancelled
 }

@@ -1,11 +1,14 @@
-namespace ParcelDelivery.Core.Domain;
+namespace ParcelDelivery.Domain;
 
-/// <summary>Клієнт у системі доставки.</summary>
-public sealed class Customer
+/// <summary>Клієнт служби доставки.</summary>
+public class Customer
 {
-    public int Id { get; init; }
+    /// <summary>Ідентифікатор клієнта.</summary>
+    public string Id { get; set; } = string.Empty;
 
-    public string Name { get; init; } = string.Empty;
+    /// <summary>Ім'я або назва клієнта.</summary>
+    public string Name { get; set; } = string.Empty;
 
-    public bool IsRegular { get; init; }
+    /// <summary>Ознака постійного клієнта.</summary>
+    public bool IsRegular { get; set; }
 }

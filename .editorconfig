@@ -36,9 +36,13 @@ dotnet_diagnostic.SA1101.severity = none
 dotnet_diagnostic.SA1309.severity = none
 # XML-документацію вимагатимемо з ЛР No 4, поки що ні
 dotnet_diagnostic.SA0001.severity = none
-dotnet_diagnostic.SA1600.severity = none
 dotnet_diagnostic.SA1601.severity = none
 dotnet_diagnostic.SA1602.severity = none
+dotnet_diagnostic.SA1200.severity = none
+dotnet_diagnostic.SA1623.severity = none
+dotnet_diagnostic.SA1642.severity = none
+dotnet_diagnostic.CA1305.severity = none
+dotnet_diagnostic.IDE1006.severity = none
 # кома в кінці багаторядкового ініціалізатора необов’язкова
 dotnet_diagnostic.SA1413.severity = none
 # правила, які лишаємо суворими
@@ -46,4 +50,5 @@ dotnet_diagnostic.SA1028.severity = warning
 dotnet_diagnostic.SA1201.severity = warning
 dotnet_diagnostic.SA1503.severity = warning
 dotnet_diagnostic.SA1516.severity = warning
+dotnet_diagnostic.SA1600.severity = warning
 dotnet_diagnostic.IDE0055.severity = warning

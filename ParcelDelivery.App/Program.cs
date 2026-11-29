@@ -1,30 +1,14 @@
-using System.Globalization;
-using ParcelDelivery.Core.Domain;
+using System.Text;
+using ParcelDelivery.Domain;
 
-Delivery delivery = new()
-{
-    Id = 1,
-    CustomerId = 10,
-    CreatedAt = DateTimeOffset.Now,
-};
+Console.OutputEncoding = Encoding.UTF8;
 
-delivery.AddLine(new DeliveryLine
-{
-    Code = "PCL-001",
-    Quantity = 2,
-    UnitPrice = 149.50m,
-});
+var doc = new ParcelDocument("PCL-1001", "Іваненко");
+doc.AddLine("BOX-1", 3, 250m);
+doc.AddLine("BOX-2", 12, 90m);
 
-delivery.AddLine(new DeliveryLine
-{
-    Code = "PCL-002",
-    Quantity = 1,
-    UnitPrice = 89.90m,
-});
-
-string total = delivery.Total().ToString("F2", CultureInfo.InvariantCulture);
-
-Console.WriteLine($"Доставка #{delivery.Id}");
-Console.WriteLine($"Стан: {delivery.Status}");
-Console.WriteLine($"Позицій: {delivery.Lines.Count}");
-Console.WriteLine($"Сума: {total}");
+Console.WriteLine(doc.CalculateTotal(false));
+Console.WriteLine(doc.CalculateTotal(true));
+Console.WriteLine(doc.IsValid());
+Console.WriteLine(doc.TryChangeStatus(1));
+Console.Write(doc.BuildReport());
